@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Drishti ✦ December 7</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="vignette"></div>
+    <nav id="nav">
+        <div id="nav-logo">D✦7</div>
+        <div id="nav-links">
+            <a href="#hero" class="nav-link active">Home</a>
+            <a href="#make-a-wish" class="nav-link">Wish</a>
+            <a href="#constellation" class="nav-link">Stars</a>
+            <a href="#lakeside" class="nav-link">Lake</a>
+            <a href="#vinyl" class="nav-link">Soundtrack</a>
+            <a href="#scrapbook" class="nav-link">Scrapbook</a>
+        </div>
+    </nav>
+
+    <!-- SECTION 1: HERO — Particle Portrait -->
+    <section id="hero">
+        <canvas id="portrait-canvas"></canvas>
+        <div id="hero-overlay">
+            <h1 id="hero-title">Happy Birthday</h1>
+            <h2 id="hero-name">Drishti</h2>
+            <p id="hero-date">December 7</p>
+            <div id="hero-scroll">
+                <span>Scroll to explore</span>
+                <div class="scroll-arrow"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: MAKE A WISH — Interactive Cake -->
+    <section id="make-a-wish">
+        <div class="section-inner">
+            <h2 class="section-heading">Make a Wish</h2>
+            <p class="section-subheading">Light the candles, close your eyes, and blow</p>
+            <div id="cake-stage">
+                <canvas id="cake-canvas"></canvas>
+                <div id="cake-prompt">Click to light the candles</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: CONSTELLATION — 100 Languages Mosaic -->
+    <section id="constellation">
+        <div class="section-inner">
+            <h2 class="section-heading">A Universe of Voices</h2>
+            <p class="section-subheading">"Happy Birthday Drishti" in 100 languages</p>
+            <canvas id="languages-canvas"></canvas>
+            <div id="languages-info">
+                <span id="lang-count">0</span> / 100 languages
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: LAKESIDE — ASCII Terminal -->
+    <section id="lakeside">
+        <div class="section-inner">
+            <h2 class="section-heading">Lakeside at Midnight</h2>
+            <p class="section-subheading">A willow tree, a lake, and stars reflected in still water</p>
+            <div id="terminal">
+                <div id="terminal-header">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+                    <span class="terminal-title">lakeside — ascii art</span>
+                </div>
+                <pre id="terminal-body"></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: VINYL PLAYER — Soundboard -->
+    <section id="vinyl">
+        <div class="section-inner">
+            <h2 class="section-heading">Our Soundtrack</h2>
+            <p class="section-subheading">Spin the record and listen</p>
+            <div id="player">
+                <div id="vinyl-disc">
+                    <div id="vinyl-groove"></div>
+                    <div id="vinyl-label"></div>
+                </div>
+                <div id="player-controls">
+                    <button id="btn-play" class="control-btn" title="Play">▶</button>
+                    <button id="btn-pause" class="control-btn" title="Pause">❚❚</button>
+                    <button id="btn-stop" class="control-btn" title="Stop">■</button>
+                    <div id="volume-slider">
+                        <input type="range" min="0" max="100" value="70" id="volume">
+                    </div>
+                    <div id="track-name">Birthday Melody</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: SCRAPBOOK — Photo & Video Vault -->
+    <section id="scrapbook">
+        <div class="section-inner">
+            <h2 class="section-heading">Our Scrapbook</h2>
+            <p class="section-subheading">Moments worth keeping forever</p>
+            <div id="polaroid-grid">
+                <div class="polaroid" data-index="0">
+                    <div class="polaroid-frame">
+                        <img src="assets/portrait.png" alt="Drishti" class="polaroid-img">
+                        <div class="polaroid-overlay">
+                            <span class="polaroid-heart">♥</span>
+                        </div>
+                    </div>
+                    <p class="polaroid-caption">My favorite person</p>
+                </div>
+                <div class="polaroid" data-index="1">
+                    <div class="polaroid-frame">
+                        <div class="polaroid-placeholder">
+                            <span class="placeholder-icon">📸</span>
+                        </div>
+                    </div>
+                    <p class="polaroid-caption">Add your photo here</p>
+                </div>
+                <div class="polaroid" data-index="2">
+                    <div class="polaroid-frame">
+                        <div class="polaroid-placeholder">
+                            <span class="placeholder-icon">🎥</span>
+                        </div>
+                    </div>
+                    <p class="polaroid-caption">Drop a video in assets/videos/</p>
+                </div>
+                <div class="polaroid" data-index="3">
+                    <div class="polaroid-frame">
+                        <div class="polaroid-placeholder">
+                            <span class="placeholder-icon">💌</span>
+                        </div>
+                    </div>
+                    <p class="polaroid-caption">More memories to come</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Video Lightbox Modal -->
+    <div id="lightbox" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <button id="lightbox-close" class="modal-close">✕</button>
+            <button id="lightbox-rotate" class="modal-rotate">↻ Rotate</button>
+            <div id="lightbox-viewport">
+                <video id="lightbox-video" controls></video>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="footer">
+        <p>Made with beautiful memories♥ for Drishti — December 7</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="butterflies.js"></script>
+</body>
+</html>
