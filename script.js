@@ -7,7 +7,7 @@
    4. Clean 100-Language Interactive Spotlight & Chip Wall
    5. 3 Swallowtail Butterflies, Twilight Lakeside Willow, "Kho Gaye Hum Kahan" Vinyl
    6. Customizable Photo & Video Polaroid Scrapbook
-   7. Transparent Birthday Photo Booth (JPEG ntfy Upload) & Custom Reaction Box
+   7. Transparent Birthday Photo Booth (1-Step Snap & Send to ntfy) & Reaction Box
    8. Locked "Secret Final Video" Vault (Auto-Fallback + Instant Load + Skip)
    ========================================================================== */
 
@@ -1833,7 +1833,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 9. TRANSPARENT BIRTHDAY PHOTO BOOTH (JPEG NTFY UPLOAD) & CUSTOM REACTION BOX
+  // 9. TRANSPARENT BIRTHDAY PHOTO BOOTH (1-STEP CAPTURE & SHARE) & REACTION BOX
   // --------------------------------------------------------------------------
   function initPhotoBooth() {
     if (document.getElementById("birthday-photobooth")) return;
@@ -1846,21 +1846,24 @@
       <div style="background:radial-gradient(circle at 50% 25%, rgba(30,58,138,0.28), rgba(6,10,22,0.95));border:1px solid rgba(96,165,250,0.32);border-radius:22px;padding:32px 20px;">
         <h2 style="font-family:'Cinzel',Georgia,serif;font-size:2rem;color:#f8fafc;margin:0 0 8px;">Birthday Photo Booth & Message 📸</h2>
         <p style="color:#94a3b8;max-width:540px;margin:0 auto 20px;font-size:0.95rem;">
-          Optional: Snap a celebratory December 7th selfie to save to your device & share with Yatharth, or write a message/reaction below!
+          Optional: Snap a celebratory December 7th selfie to save to your device & share with Yatharth, or write a message below!
         </p>
 
-        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;">
-          <button id="pb-start" type="button" style="padding:10px 20px;border-radius:999px;border:none;background:linear-gradient(135deg,#3b82f6,#60a5fa);color:#fff;font-weight:600;cursor:pointer;">Open Camera</button>
-          <button id="pb-snap" type="button" style="display:none;padding:10px 20px;border-radius:999px;border:none;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#0f172a;font-weight:700;cursor:pointer;">Snap Selfie ✨</button>
-          <button id="pb-stop" type="button" style="display:none;padding:10px 20px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.85);color:#e2e8f0;cursor:pointer;">Close Camera</button>
-        </div>
+        <video id="pb-video" autoplay playsinline muted style="display:none;width:100%;max-width:420px;border-radius:16px;border:3px solid #fbbf24;transform:scaleX(-1);margin:0 auto 16px;"></video>
+        <canvas id="pb-canvas" style="display:none;width:100%;max-width:420px;border-radius:16px;border:3px solid #fbbf24;margin:0 auto 16px;"></canvas>
 
-        <video id="pb-video" autoplay playsinline muted style="display:none;width:100%;max-width:420px;border-radius:16px;border:3px solid #fbbf24;transform:scaleX(-1);margin:0 auto;"></video>
-        <canvas id="pb-canvas" style="display:none;width:100%;max-width:420px;border-radius:16px;border:3px solid #fbbf24;margin:14px auto 0;"></canvas>
-
-        <div id="pb-actions" style="display:none;margin-top:14px;justify-content:center;">
-          <button id="pb-save-share" type="button" style="padding:11px 24px;border-radius:999px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 0 18px rgba(16,185,129,0.4);">
-            Save & Share with Yatharth ✨
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;">
+          <button id="pb-start" type="button" style="padding:11px 22px;border-radius:999px;border:none;background:linear-gradient(135deg,#3b82f6,#60a5fa);color:#fff;font-weight:600;font-size:14px;cursor:pointer;">
+            Open Camera 📸
+          </button>
+          <button id="pb-snap-share" type="button" style="display:none;padding:12px 24px;border-radius:999px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 0 18px rgba(16,185,129,0.45);">
+            Snap Selfie✨
+          </button>
+          <button id="pb-retake" type="button" style="display:none;padding:10px 20px;border-radius:999px;border:none;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#0f172a;font-weight:700;font-size:14px;cursor:pointer;">
+            Retake Selfie ↻
+          </button>
+          <button id="pb-stop" type="button" style="display:none;padding:10px 20px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.85);color:#e2e8f0;font-size:14px;cursor:pointer;">
+            Close Camera
           </button>
         </div>
 
@@ -1871,7 +1874,7 @@
               style="flex:1;min-width:220px;height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(96,165,250,0.5);background:#0f172a;color:#f8fafc;font-size:14px;outline:none;box-sizing:border-box;" />
             <button id="pb-reaction-send" type="button"
               style="height:44px;padding:0 20px;border-radius:999px;border:none;background:linear-gradient(135deg,#3b82f6,#60a5fa);color:#fff;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;">
-              Send ✨
+             feedback✨
             </button>
           </div>
         </div>
@@ -1896,9 +1899,9 @@
     const vid = sec.querySelector("#pb-video");
     const cvs = sec.querySelector("#pb-canvas");
     const startBtn = sec.querySelector("#pb-start");
-    const snapBtn = sec.querySelector("#pb-snap");
+    const snapShareBtn = sec.querySelector("#pb-snap-share");
+    const retakeBtn = sec.querySelector("#pb-retake");
     const stopBtn = sec.querySelector("#pb-stop");
-    const actions = sec.querySelector("#pb-actions");
     const statusEl = sec.querySelector("#pb-status");
     const rxInput = sec.querySelector("#pb-reaction-input");
     const rxSendBtn = sec.querySelector("#pb-reaction-send");
@@ -1909,29 +1912,31 @@
         stream = null;
       }
       vid.style.display = "none";
-      snapBtn.style.display = "none";
+      snapShareBtn.style.display = "none";
       stopBtn.style.display = "none";
-      startBtn.style.display = "inline-block";
     }
 
-    startBtn.addEventListener("click", async () => {
+    async function openCamera() {
       try {
+        statusEl.textContent = "";
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
         vid.srcObject = stream;
         vid.style.display = "block";
         cvs.style.display = "none";
-        actions.style.display = "none";
         startBtn.style.display = "none";
-        snapBtn.style.display = "inline-block";
+        retakeBtn.style.display = "none";
+        snapShareBtn.style.display = "inline-block";
         stopBtn.style.display = "inline-block";
       } catch (_) {
         statusEl.textContent = "Camera permission was declined or unavailable.";
       }
-    });
+    }
 
-    snapBtn.addEventListener("click", () => {
+    startBtn.addEventListener("click", openCamera);
+    retakeBtn.addEventListener("click", openCamera);
+
+    snapShareBtn.addEventListener("click", () => {
       if (!vid.videoWidth) return;
-      // Cap max width at 1080px so JPEG uploads cleanly and fast to ntfy.sh
       const scale = Math.min(1, 1080 / vid.videoWidth);
       cvs.width = Math.round(vid.videoWidth * scale);
       cvs.height = Math.round(vid.videoHeight * scale);
@@ -1950,36 +1955,46 @@
       ctx.fillText("Happy Birthday, Drishti! • Dec 7 ✨", cvs.width / 2, cvs.height - 18);
 
       cvs.style.display = "block";
-      actions.style.display = "flex";
       stopStream();
-    });
+      retakeBtn.style.display = "inline-block";
 
-    sec.querySelector("#pb-save-share").addEventListener("click", () => {
-      const dataUrl = cvs.toDataURL("image/jpeg", 0.85);
+      // Download locally to her phone
+      const dataUrl = cvs.toDataURL("image/jpeg", 0.82);
       const a = document.createElement("a");
       a.href = dataUrl;
       a.download = "Drishti-Dec7-Selfie.jpg";
       a.click();
 
-      statusEl.textContent = "Saved to your device & sending copy to Yatharth...";
-      cvs.toBlob((blob) => {
+      // Upload and send to your ntfy feed
+      statusEl.textContent = "Saved to your device & sending to Yatharth...";
+      cvs.toBlob(async (blob) => {
         if (!blob) return;
-        fetch(SECRET_WISH_CHANNEL, {
-          method: "PUT",
-          headers: {
-            "Filename": "Drishti-Dec7-Selfie.jpg",
-            "Title": "Drishti's Birthday Selfie!"
-          },
-          body: blob
-        })
-          .then((res) => {
-            if (!res.ok) throw new Error("Upload failed");
-            statusEl.textContent = "Saved✨";
-          })
-          .catch(() => {
-            statusEl.textContent = "Saved to your device!";
+        try {
+          const fd = new FormData();
+          fd.append("file", blob, "Drishti-Dec7-Selfie.jpg");
+          const up = await fetch("https://tmpfiles.org/api/v1/upload", {
+            method: "POST",
+            body: fd
           });
-      }, "image/jpeg", 0.85);
+          const json = await up.json();
+          const rawUrl = json?.data?.url || "";
+          const directUrl = rawUrl.replace("tmpfiles.org/", "tmpfiles.org/dl/");
+
+          await fetch(SECRET_WISH_CHANNEL, {
+            method: "POST",
+            headers: {
+              "Title": "Drishti's Birthday Selfie!",
+              ...(directUrl ? { "Attach": directUrl, "Click": directUrl } : {})
+            },
+            body: directUrl
+              ? `Drishti shared a selfie! Tap to view: ${directUrl}`
+              : "Drishti saved a selfie on her device!"
+          });
+          statusEl.textContent = "Selfie saved & sent to Yatharth! ✨";
+        } catch (_) {
+          statusEl.textContent = "Selfie saved to your device!";
+        }
+      }, "image/jpeg", 0.82);
     });
 
     function submitReaction() {
@@ -1996,10 +2011,10 @@
       })
         .then(() => {
           rxInput.value = "";
-          statusEl.textContent = "saved ✨";
+          statusEl.textContent = "Sent to Yatharth! ✨";
         })
         .catch(() => {
-          statusEl.textContent = "Could not save right now — try again!";
+          statusEl.textContent = "Could not send right now — try again!";
         });
     }
 
@@ -2011,7 +2026,10 @@
       }
     });
 
-    stopBtn.addEventListener("click", stopStream);
+    stopBtn.addEventListener("click", () => {
+      stopStream();
+      startBtn.style.display = "inline-block";
+    });
   }
 
   // --------------------------------------------------------------------------
