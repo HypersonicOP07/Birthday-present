@@ -7,13 +7,15 @@
    4. Clean 100-Language Interactive Spotlight & Chip Wall
    5. 3 Swallowtail Butterflies, Twilight Lakeside Willow, "Kho Gaye Hum Kahan" Vinyl
    6. Customizable Photo & Video Polaroid Scrapbook
-   7. Locked "Secret Final Video" Vault at the Very End (Unlocks After Exploring)
+   7. Transparent Birthday Photo Booth & Custom Reaction Message Box
+   8. Locked "Secret Final Video" Vault at the Very End (Auto-Unlocks + Skip Disclaimer)
    ========================================================================== */
 
 (() => {
   "use strict";
 
   const SECRET_WISH_CHANNEL = "https://ntfy.sh/drishti-wish-yatharth-dec7";
+  // Save your 42-second video (edit.mp4) at ./assets/videos/secret-finale.mp4
   const SECRET_VIDEO_SRC = "./assets/videos/secret-finale.mp4";
   // Exact midnight unlock timestamp: December 7, 2026 at 12:00:00 AM IST (+05:30)
   const UNLOCK_TIMESTAMP = new Date("2026-12-07T00:00:00+05:30").getTime();
@@ -106,7 +108,7 @@
           <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
             <div id="padlock-icon" style="font-size:32px;margin-bottom:4px;transition:transform 0.25s;">🔒</div>
             <div id="lock-countdown" style="font-family:'Cinzel',Georgia,serif;font-size:1.75rem;font-weight:700;color:#fef3c7;letter-spacing:2px;text-shadow:0 0 18px rgba(251,191,36,0.45);">
-              00:44:00
+              00:00:00
             </div>
             <div style="font-size:11px;color:#93c5fd;letter-spacing:1.4px;text-transform:uppercase;margin-top:4px;">
               HRS : MIN : SEC
@@ -141,7 +143,6 @@
     `;
     document.head.appendChild(style);
 
-    // Interactive stardust particle canvas behind the clock
     const pCanvas = document.getElementById("lock-particle-canvas");
     const pCtx = pCanvas.getContext("2d");
     let pw = 0, ph = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -189,16 +190,8 @@
       "Every second brings December 7th closer 💫"
     ];
     let teaseIdx = 0;
-
-    ringEl.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const r = ringEl.getBoundingClientRect();
-      spawnStardust(r.left + r.width / 2, r.top + r.height / 2, 42);
-      padlockEl.classList.remove("shake-now");
-      void padlockEl.offsetWidth;
-      padlockEl.classList.add("shake-now");
-      hintEl.innerHTML = `<span style="color:#fde68a;">${teaseLines[teaseIdx++ % teaseLines.length]}</span>`;
-    });
+    let tapCount = 0;
+    let tapTimer = null;
 
     function unlockSite() {
       if (!document.getElementById("midnight-lock-overlay")) return;
@@ -216,7 +209,24 @@
       }, 650);
     }
 
-    // Secret creator bypass shortcut (Ctrl + Shift + U) so YOU can preview before 12 AM
+    ringEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
+      if (tapCount >= 5) {
+        unlockSite();
+        return;
+      }
+
+      const r = ringEl.getBoundingClientRect();
+      spawnStardust(r.left + r.width / 2, r.top + r.height / 2, 42);
+      padlockEl.classList.remove("shake-now");
+      void padlockEl.offsetWidth;
+      padlockEl.classList.add("shake-now");
+      hintEl.innerHTML = `<span style="color:#fde68a;">${teaseLines[teaseIdx++ % teaseLines.length]}</span>`;
+    });
+
     window.addEventListener("keydown", (e) => {
       if (e.ctrlKey && e.shiftKey && e.code === "KeyU") {
         unlockSite();
@@ -1648,9 +1658,18 @@
     const sec = findSection(["our soundtrack", "soundtrack"]);
     if (!sec) return;
 
-    const audio = new Audio("./assets/kho-gaye-hum-kahan.mp4");
+    const PRIMARY_SONG = "./assets/videos/vidssave.com Kho Gaye Hum Kahan -Full Video _Baar Baar Dekho _ Sidharth Malhotra, Katrina K_ Jasleen R, Prateek K 128kbps.mp4";
+    const FALLBACK_SONG = "./assets/kho-gaye-hum-kahan.mp4";
+
+    const audio = new Audio(PRIMARY_SONG);
     audio.loop = true;
     audio.preload = "auto";
+    audio.addEventListener("error", () => {
+      if (!audio.src.endsWith("kho-gaye-hum-kahan.mp4")) {
+        audio.src = FALLBACK_SONG;
+        audio.load();
+      }
+    });
 
     sec.querySelectorAll("p, span, div").forEach((el) => {
       if (el.children.length === 0 && el.textContent.trim() === "Birthday Melody") {
@@ -1811,14 +1830,191 @@
   }
 
   // --------------------------------------------------------------------------
-  // 9. LOCKED "SECRET FINAL VIDEO" VAULT AT THE VERY END OF THE PAGE
+  // 9. TRANSPARENT BIRTHDAY PHOTO BOOTH & CUSTOM REACTION BOX
   // --------------------------------------------------------------------------
-function initSecretFinale() {
+  function initPhotoBooth() {
+    if (document.getElementById("birthday-photobooth")) return;
+
+    const sec = document.createElement("section");
+    sec.id = "birthday-photobooth";
+    sec.style.cssText = "display:block;width:100%;max-width:960px;margin:0 auto;padding:56px 24px 12px;text-align:center;";
+
+    sec.innerHTML = `
+      <div style="background:radial-gradient(circle at 50% 25%, rgba(30,58,138,0.28), rgba(6,10,22,0.95));border:1px solid rgba(96,165,250,0.32);border-radius:22px;padding:32px 20px;">
+        <h2 style="font-family:'Cinzel',Georgia,serif;font-size:2rem;color:#f8fafc;margin:0 0 8px;">Birthday Photo Booth & Message 📸</h2>
+        <p style="color:#94a3b8;max-width:540px;margin:0 auto 20px;font-size:0.95rem;">
+          Optional: Snap a celebratory December 7th selfie to save to your device & share with Yatharth, or write a message/reaction below!
+        </p>
+
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;">
+          <button id="pb-start" type="button" style="padding:10px 20px;border-radius:999px;border:none;background:linear-gradient(135deg,#3b82f6,#60a5fa);color:#fff;font-weight:600;cursor:pointer;">Open Camera</button>
+          <button id="pb-snap" type="button" style="display:none;padding:10px 20px;border-radius:999px;border:none;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#0f172a;font-weight:700;cursor:pointer;">Snap Selfie ✨</button>
+          <button id="pb-stop" type="button" style="display:none;padding:10px 20px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.85);color:#e2e8f0;cursor:pointer;">Close Camera</button>
+        </div>
+
+        <video id="pb-video" autoplay playsinline muted style="display:none;width:100%;max-width:420px;border-radius:16px;border:3px solid #fbbf24;transform:scaleX(-1);margin:0 auto;"></video>
+        <canvas id="pb-canvas" style="display:none;width:100%;max-width:420px;border-radius:16px;border:3px solid #fbbf24;margin:14px auto 0;"></canvas>
+
+        <div id="pb-actions" style="display:none;margin-top:14px;justify-content:center;">
+          <button id="pb-save-share" type="button" style="padding:11px 24px;border-radius:999px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 0 18px rgba(16,185,129,0.4);">
+            Save & Share with Yatharth ✨
+          </button>
+        </div>
+
+        <div style="margin-top:26px;padding-top:22px;border-top:1px solid rgba(148,163,184,0.16);max-width:520px;margin-left:auto;margin-right:auto;">
+          <p style="color:#cbd5e1;font-size:0.9rem;margin:0 0 12px;">Write your reaction or a note for Yatharth:</p>
+          <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;">
+            <input id="pb-reaction-input" type="text" placeholder="Type your reaction here..." maxlength="240"
+              style="flex:1;min-width:220px;height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(96,165,250,0.5);background:#0f172a;color:#f8fafc;font-size:14px;outline:none;box-sizing:border-box;" />
+            <button id="pb-reaction-send" type="button"
+              style="height:44px;padding:0 20px;border-radius:999px;border:none;background:linear-gradient(135deg,#3b82f6,#60a5fa);color:#fff;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;">
+              Send ✨
+            </button>
+          </div>
+        </div>
+
+        <p id="pb-status" style="color:#a7f3d0;font-size:13px;margin:14px 0 0;min-height:20px;"></p>
+      </div>
+    `;
+
+    const secretSec = document.getElementById("secret-finale-section");
+    if (secretSec && secretSec.parentNode) {
+      secretSec.parentNode.insertBefore(sec, secretSec);
+    } else {
+      const footer = document.querySelector("footer");
+      if (footer && footer.parentNode) {
+        footer.parentNode.insertBefore(sec, footer);
+      } else {
+        document.body.appendChild(sec);
+      }
+    }
+
+    let stream = null;
+    const vid = sec.querySelector("#pb-video");
+    const cvs = sec.querySelector("#pb-canvas");
+    const startBtn = sec.querySelector("#pb-start");
+    const snapBtn = sec.querySelector("#pb-snap");
+    const stopBtn = sec.querySelector("#pb-stop");
+    const actions = sec.querySelector("#pb-actions");
+    const statusEl = sec.querySelector("#pb-status");
+    const rxInput = sec.querySelector("#pb-reaction-input");
+    const rxSendBtn = sec.querySelector("#pb-reaction-send");
+
+    function stopStream() {
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+      vid.style.display = "none";
+      snapBtn.style.display = "none";
+      stopBtn.style.display = "none";
+      startBtn.style.display = "inline-block";
+    }
+
+    startBtn.addEventListener("click", async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        vid.srcObject = stream;
+        vid.style.display = "block";
+        cvs.style.display = "none";
+        actions.style.display = "none";
+        startBtn.style.display = "none";
+        snapBtn.style.display = "inline-block";
+        stopBtn.style.display = "inline-block";
+      } catch (_) {
+        statusEl.textContent = "Camera permission was declined or unavailable.";
+      }
+    });
+
+    snapBtn.addEventListener("click", () => {
+      if (!vid.videoWidth) return;
+      cvs.width = vid.videoWidth;
+      cvs.height = vid.videoHeight;
+      const ctx = cvs.getContext("2d");
+      ctx.save();
+      ctx.translate(cvs.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(vid, 0, 0, cvs.width, cvs.height);
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+      ctx.fillRect(0, cvs.height - 56, cvs.width, 56);
+      ctx.fillStyle = "#fef3c7";
+      ctx.font = "bold 22px Cinzel, Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Happy Birthday, Drishti! • Dec 7 ✨", cvs.width / 2, cvs.height - 20);
+
+      cvs.style.display = "block";
+      actions.style.display = "flex";
+      stopStream();
+    });
+
+    sec.querySelector("#pb-save-share").addEventListener("click", () => {
+      const dataUrl = cvs.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = "Drishti-Dec7-Selfie.png";
+      a.click();
+
+      statusEl.textContent = "Saved to your device & sending copy to Yatharth...";
+      cvs.toBlob((blob) => {
+        if (!blob) return;
+        fetch(SECRET_WISH_CHANNEL, {
+          method: "PUT",
+          mode: "no-cors",
+          headers: {
+            "Filename": "Drishti-Dec7-Selfie.png",
+            "Title": "Drishti's Birthday Selfie!"
+          },
+          body: blob
+        })
+          .then(() => { statusEl.textContent = "Saved & shared with Yatharth! ✨"; })
+          .catch(() => { statusEl.textContent = "Saved to your device!"; });
+      }, "image/png");
+    });
+
+    function submitReaction() {
+      const msg = (rxInput.value || "").trim();
+      if (!msg) {
+        rxInput.focus();
+        return;
+      }
+      statusEl.textContent = "Sending your message to Yatharth...";
+      fetch(SECRET_WISH_CHANNEL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Title": "Drishti's Reaction" },
+        body: `Drishti wrote: "${msg}" (${new Date().toLocaleTimeString()})`
+      })
+        .then(() => {
+          rxInput.value = "";
+          statusEl.textContent = "Sent to Yatharth! ✨";
+        })
+        .catch(() => {
+          statusEl.textContent = "Could not send right now — try again!";
+        });
+    }
+
+    rxSendBtn.addEventListener("click", submitReaction);
+    rxInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitReaction();
+      }
+    });
+
+    stopBtn.addEventListener("click", stopStream);
+  }
+
+  // --------------------------------------------------------------------------
+  // 10. LOCKED "SECRET FINAL VIDEO" VAULT AT THE VERY END OF THE PAGE
+  // --------------------------------------------------------------------------
+  function initSecretFinale() {
     if (document.getElementById("secret-finale-section")) return;
 
     const sec = document.createElement("section");
     sec.id = "secret-finale-section";
-    sec.style.cssText = "display:block;width:100%;max-width:960px;margin:0 auto;padding:84px 24px 110px;text-align:center;";
+    sec.style.cssText = "display:block;width:100%;max-width:960px;margin:0 auto;padding:64px 24px 110px;text-align:center;";
 
     sec.innerHTML = `
       <div id="secret-vault-card" style="background:radial-gradient(circle at 50% 25%, rgba(30,58,138,0.28), rgba(6,10,22,0.95));border:1px solid rgba(251,191,36,0.32);border-radius:22px;padding:36px 24px;box-shadow:0 20px 60px rgba(0,0,0,0.6);position:relative;overflow:hidden;">
@@ -1872,7 +2068,6 @@ function initSecretFinale() {
     st.textContent = `@keyframes fadeInSecret { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }`;
     document.head.appendChild(st);
 
-    // Allow skipping/collapsing the video cleanly if clicked
     sec.querySelector("#secret-skip-btn").addEventListener("click", () => {
       const vid = document.getElementById("secret-final-video");
       const stage = document.getElementById("secret-video-stage");
@@ -1933,6 +2128,18 @@ function initSecretFinale() {
     }
 
     onProgressChange = refreshVaultUI;
+
+    // Automatically unlock when she scrolls all the way down to the bottom vault
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        markExplored("wish");
+        markExplored("drone");
+        markExplored("languages");
+        markExplored("scrapbook");
+        observer.disconnect();
+      }
+    }, { threshold: 0.35 });
+    observer.observe(sec);
   }
 
   function boot() {
@@ -1945,6 +2152,7 @@ function initSecretFinale() {
     initLakeside();
     initSoundtrack();
     initScrapbook();
+    initPhotoBooth();
     initSecretFinale();
   }
 
