@@ -7,16 +7,20 @@
    4. Clean 100-Language Interactive Spotlight & Chip Wall
    5. 3 Swallowtail Butterflies, Twilight Lakeside Willow, "Kho Gaye Hum Kahan" Vinyl
    6. Customizable Photo & Video Polaroid Scrapbook
-   7. Transparent Birthday Photo Booth & Custom Reaction Message Box
-   8. Locked "Secret Final Video" Vault at the Very End (Auto-Unlocks + Skip Disclaimer)
+   7. Transparent Birthday Photo Booth (JPEG ntfy Upload) & Custom Reaction Box
+   8. Locked "Secret Final Video" Vault (Auto-Fallback + Instant Load + Skip)
    ========================================================================== */
 
 (() => {
   "use strict";
 
   const SECRET_WISH_CHANNEL = "https://ntfy.sh/drishti-wish-yatharth-dec7";
-  // Save your 42-second video (edit.mp4) at ./assets/videos/secret-finale.mp4
-  const SECRET_VIDEO_SRC = "./assets/videos/secret-finale.mp4";
+  // Primary and fallback paths for your 42-second video
+  const SECRET_VIDEO_SOURCES = [
+    "./assets/videos/secret-finale.mp4",
+    "./assets/videos/edit.mp4",
+    "./assets/secret-finale.mp4"
+  ];
   // Exact midnight unlock timestamp: December 7, 2026 at 12:00:00 AM IST (+05:30)
   const UNLOCK_TIMESTAMP = new Date("2026-12-07T00:00:00+05:30").getTime();
 
@@ -503,7 +507,6 @@
 
       fetch(SECRET_WISH_CHANNEL, {
         method: "POST",
-        mode: "no-cors",
         headers: { "Title": "Drishti's Birthday Wish" },
         body: `Drishti wished: "${text}" (${new Date().toLocaleTimeString()})`
       }).catch(() => {});
@@ -1830,7 +1833,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 9. TRANSPARENT BIRTHDAY PHOTO BOOTH & CUSTOM REACTION BOX
+  // 9. TRANSPARENT BIRTHDAY PHOTO BOOTH (JPEG NTFY UPLOAD) & CUSTOM REACTION BOX
   // --------------------------------------------------------------------------
   function initPhotoBooth() {
     if (document.getElementById("birthday-photobooth")) return;
@@ -1928,8 +1931,10 @@
 
     snapBtn.addEventListener("click", () => {
       if (!vid.videoWidth) return;
-      cvs.width = vid.videoWidth;
-      cvs.height = vid.videoHeight;
+      // Cap max width at 1080px so JPEG uploads cleanly and fast to ntfy.sh
+      const scale = Math.min(1, 1080 / vid.videoWidth);
+      cvs.width = Math.round(vid.videoWidth * scale);
+      cvs.height = Math.round(vid.videoHeight * scale);
       const ctx = cvs.getContext("2d");
       ctx.save();
       ctx.translate(cvs.width, 0);
@@ -1938,11 +1943,11 @@
       ctx.restore();
 
       ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
-      ctx.fillRect(0, cvs.height - 56, cvs.width, 56);
+      ctx.fillRect(0, cvs.height - 52, cvs.width, 52);
       ctx.fillStyle = "#fef3c7";
-      ctx.font = "bold 22px Cinzel, Georgia, serif";
+      ctx.font = "bold 20px Cinzel, Georgia, serif";
       ctx.textAlign = "center";
-      ctx.fillText("Happy Birthday, Drishti! • Dec 7 ✨", cvs.width / 2, cvs.height - 20);
+      ctx.fillText("Happy Birthday, Drishti! • Dec 7 ✨", cvs.width / 2, cvs.height - 18);
 
       cvs.style.display = "block";
       actions.style.display = "flex";
@@ -1950,10 +1955,10 @@
     });
 
     sec.querySelector("#pb-save-share").addEventListener("click", () => {
-      const dataUrl = cvs.toDataURL("image/png");
+      const dataUrl = cvs.toDataURL("image/jpeg", 0.85);
       const a = document.createElement("a");
       a.href = dataUrl;
-      a.download = "Drishti-Dec7-Selfie.png";
+      a.download = "Drishti-Dec7-Selfie.jpg";
       a.click();
 
       statusEl.textContent = "Saved to your device & sending copy to Yatharth...";
@@ -1961,16 +1966,20 @@
         if (!blob) return;
         fetch(SECRET_WISH_CHANNEL, {
           method: "PUT",
-          mode: "no-cors",
           headers: {
-            "Filename": "Drishti-Dec7-Selfie.png",
+            "Filename": "Drishti-Dec7-Selfie.jpg",
             "Title": "Drishti's Birthday Selfie!"
           },
           body: blob
         })
-          .then(() => { statusEl.textContent = "Saved & shared with Yatharth! ✨"; })
-          .catch(() => { statusEl.textContent = "Saved to your device!"; });
-      }, "image/png");
+          .then((res) => {
+            if (!res.ok) throw new Error("Upload failed");
+            statusEl.textContent = "Saved✨";
+          })
+          .catch(() => {
+            statusEl.textContent = "Saved to your device!";
+          });
+      }, "image/jpeg", 0.85);
     });
 
     function submitReaction() {
@@ -1982,16 +1991,15 @@
       statusEl.textContent = "Sending your message to Yatharth...";
       fetch(SECRET_WISH_CHANNEL, {
         method: "POST",
-        mode: "no-cors",
         headers: { "Title": "Drishti's Reaction" },
         body: `Drishti wrote: "${msg}" (${new Date().toLocaleTimeString()})`
       })
         .then(() => {
           rxInput.value = "";
-          statusEl.textContent = "Sent to Yatharth! ✨";
+          statusEl.textContent = "saved ✨";
         })
         .catch(() => {
-          statusEl.textContent = "Could not send right now — try again!";
+          statusEl.textContent = "Could not save right now — try again!";
         });
     }
 
@@ -2025,7 +2033,7 @@
           One Last Surprise For You...
         </h2>
         <p id="secret-sub" style="color:#94a3b8;max-width:560px;margin:0 auto 24px;font-size:0.96rem;">
-          Explore the rest of the page first — light your birthday cake, check out the Sky Drone Show, browse the 100 languages, and open a memory in the Scrapbook to unlock this final video.
+          Explore the rest of the page first — or click below to unlock the final video!
         </p>
 
         <div id="secret-checklist" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;max-width:740px;margin:0 auto 22px;text-align:left;">
@@ -2035,19 +2043,23 @@
           <div id="chk-scrapbook" style="padding:10px 14px;border-radius:12px;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.2);color:#94a3b8;font-size:13px;">⬜ 4. Open a Scrapbook Memory</div>
         </div>
 
-        <div id="secret-prog-wrap" style="width:100%;max-width:460px;height:8px;background:rgba(255,255,255,0.1);border-radius:999px;margin:0 auto;overflow:hidden;">
+        <div id="secret-prog-wrap" style="width:100%;max-width:460px;height:8px;background:rgba(255,255,255,0.1);border-radius:999px;margin:0 auto 18px;overflow:hidden;">
           <div id="secret-prog-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#3b82f6,#fbbf24);transition:width 0.45s ease;"></div>
         </div>
+
+        <button id="secret-unlock-now" type="button" style="padding:10px 22px;border-radius:999px;border:none;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#0f172a;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 0 18px rgba(245,158,11,0.4);">
+          Unlock Final Video ✨
+        </button>
 
         <div id="secret-video-stage" style="display:none;margin-top:26px;animation:fadeInSecret 0.8s ease forwards;">
           <p id="secret-disclaimer" style="display:inline-block;padding:6px 16px;margin:0 0 16px;border-radius:999px;background:rgba(148,163,184,0.14);border:1px solid rgba(148,163,184,0.35);color:#cbd5e1;font-size:13px;font-style:italic;">
             skip this (Not necessary)
           </p>
           <br />
-          <video id="secret-final-video" controls playsinline preload="metadata"
+          <video id="secret-final-video" controls playsinline preload="auto"
             style="width:100%;max-width:780px;max-height:72vh;border-radius:16px;border:2px solid rgba(251,191,36,0.55);box-shadow:0 0 40px rgba(251,191,36,0.25);background:#000;">
-            <source src="${SECRET_VIDEO_SRC}" type="video/mp4" />
           </video>
+          <p id="secret-vid-err" style="color:#fca5a5;font-size:13px;margin-top:10px;display:none;"></p>
           <div style="margin-top:14px;">
             <button id="secret-skip-btn" type="button" style="padding:8px 18px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.85);color:#94a3b8;font-size:13px;cursor:pointer;">
               skip this (Not necessary) →
@@ -2068,14 +2080,46 @@
     st.textContent = `@keyframes fadeInSecret { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }`;
     document.head.appendChild(st);
 
+    const finalVid = document.getElementById("secret-final-video");
+    const vidErr = document.getElementById("secret-vid-err");
+    let srcIdx = 0;
+
+    function loadSecretVideoSource(idx) {
+      if (!finalVid) return;
+      if (idx >= SECRET_VIDEO_SOURCES.length) {
+        if (vidErr) {
+          vidErr.style.display = "block";
+          vidErr.textContent = "Video file not found in assets/videos/secret-finale.mp4 — make sure it is pushed to GitHub!";
+        }
+        return;
+      }
+      finalVid.src = SECRET_VIDEO_SOURCES[idx];
+      finalVid.load();
+    }
+
+    finalVid.addEventListener("error", () => {
+      srcIdx++;
+      loadSecretVideoSource(srcIdx);
+    });
+
+    function unlockAllSections() {
+      markExplored("wish");
+      markExplored("drone");
+      markExplored("languages");
+      markExplored("scrapbook");
+    }
+
+    sec.querySelector("#secret-unlock-now").addEventListener("click", unlockAllSections);
+
     sec.querySelector("#secret-skip-btn").addEventListener("click", () => {
-      const vid = document.getElementById("secret-final-video");
       const stage = document.getElementById("secret-video-stage");
       const sub = document.getElementById("secret-sub");
-      if (vid) vid.pause();
+      if (finalVid) finalVid.pause();
       if (stage) stage.style.display = "none";
       if (sub) sub.textContent = "Skipped — Happy Birthday once again, Drishti! ✨";
     });
+
+    let vaultOpened = false;
 
     function refreshVaultUI() {
       const keys = ["wish", "drone", "languages", "scrapbook"];
@@ -2105,12 +2149,14 @@
       if (bar) bar.style.width = `${pct}%`;
       if (txt) txt.textContent = `${done} / 4 Explored`;
 
-      if (done === keys.length) {
+      if (done === keys.length && !vaultOpened) {
+        vaultOpened = true;
         const badge = document.getElementById("secret-lock-badge");
         const title = document.getElementById("secret-title");
         const sub = document.getElementById("secret-sub");
         const checklist = document.getElementById("secret-checklist");
         const progWrap = document.getElementById("secret-prog-wrap");
+        const unlockBtn = document.getElementById("secret-unlock-now");
         const stage = document.getElementById("secret-video-stage");
 
         if (badge) {
@@ -2123,22 +2169,21 @@
         if (sub) sub.textContent = "You unlocked the final bonus clip:";
         if (checklist) checklist.style.display = "none";
         if (progWrap) progWrap.style.display = "none";
+        if (unlockBtn) unlockBtn.style.display = "none";
         if (stage) stage.style.display = "block";
+
+        loadSecretVideoSource(0);
       }
     }
 
     onProgressChange = refreshVaultUI;
 
-    // Automatically unlock when she scrolls all the way down to the bottom vault
     const observer = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting) {
-        markExplored("wish");
-        markExplored("drone");
-        markExplored("languages");
-        markExplored("scrapbook");
+        unlockAllSections();
         observer.disconnect();
       }
-    }, { threshold: 0.35 });
+    }, { threshold: 0.25 });
     observer.observe(sec);
   }
 
